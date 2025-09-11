@@ -1,13 +1,69 @@
+
+'use client';
+
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { mockSubscriptions } from "@/lib/data";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { Check } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Check, Trash2, Edit } from "lucide-react";
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import type { Subscription } from '@/lib/types';
+import { SubscriptionForm } from './subscription-form';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 export default function SubscriptionsPage() {
+  const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('subscriptions', mockSubscriptions);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<Subscription | null>(null);
+  const [planToDelete, setPlanToDelete] = useState<string | null>(null);
+
+  const handleEdit = (plan: Subscription) => {
+    setSelectedPlan(plan);
+    setIsFormOpen(true);
+  };
+
+  const handleCreate = () => {
+    setSelectedPlan(null);
+    setIsFormOpen(true);
+  };
+  
+  const handleDeleteClick = (id: string) => {
+    setPlanToDelete(id);
+    setIsAlertOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (planToDelete) {
+      setSubscriptions(subscriptions.filter(s => s.id !== planToDelete));
+      setPlanToDelete(null);
+    }
+    setIsAlertOpen(false);
+  };
+
+  const handleFormSubmit = (values: Omit<Subscription, 'id' | 'features'> & { id?: string; features: string }) => {
+    const featuresArray = values.features.split(',').map(f => f.trim()).filter(f => f);
+
+    if (selectedPlan) {
+      // Edit
+      setSubscriptions(subscriptions.map(s => s.id === selectedPlan.id ? { ...s, ...values, features: featuresArray } : s));
+    } else {
+      // Create
+      const newSubscription: Subscription = {
+        ...values,
+        id: `sub_${Date.now()}`,
+        features: featuresArray,
+        price: Number(values.price)
+      };
+      setSubscriptions([...subscriptions, newSubscription]);
+    }
+    setIsFormOpen(false);
+    setSelectedPlan(null);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -15,11 +71,34 @@ export default function SubscriptionsPage() {
           <h1 className="text-2xl font-bold font-headline">Subscription Plans</h1>
           <p className="text-muted-foreground">Manage your gym's subscription tiers.</p>
         </div>
-        <Button>
+        <Button onClick={handleCreate}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Create Plan
         </Button>
       </div>
+
+      <SubscriptionForm
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSubmit={handleFormSubmit}
+        defaultValues={selectedPlan}
+      />
+      
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the subscription plan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <Card>
         <CardContent className="pt-6">
           <Table>
@@ -33,7 +112,7 @@ export default function SubscriptionsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockSubscriptions.map((plan) => (
+              {subscriptions.map((plan) => (
                 <TableRow key={plan.id}>
                   <TableCell className="font-medium">{plan.name}</TableCell>
                   <TableCell>${plan.price.toFixed(2)}/mo</TableCell>
@@ -63,8 +142,14 @@ export default function SubscriptionsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Archive</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEdit(plan)}>
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDeleteClick(plan.id)} className="text-destructive focus:bg-destructive/20 focus:text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

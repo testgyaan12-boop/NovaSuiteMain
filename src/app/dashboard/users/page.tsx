@@ -1,13 +1,67 @@
+
+'use client';
+
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MoreHorizontal, PlusCircle, Trash2, Edit } from "lucide-react";
+import { useLocalStorage } from '@/hooks/use-local-storage';
 import { mockUsers } from "@/lib/data";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
+import type { User } from '@/lib/types';
+import { UserForm } from './user-form';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 export default function UsersPage() {
+  const [users, setUsers] = useLocalStorage<User[]>('users', mockUsers);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
+
+  const handleEdit = (user: User) => {
+    setSelectedUser(user);
+    setIsFormOpen(true);
+  };
+
+  const handleCreate = () => {
+    setSelectedUser(null);
+    setIsFormOpen(true);
+  };
+
+  const handleDeleteClick = (id: string) => {
+    setUserToDelete(id);
+    setIsAlertOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (userToDelete) {
+      setUsers(users.filter(u => u.id !== userToDelete));
+      setUserToDelete(null);
+    }
+    setIsAlertOpen(false);
+  };
+
+  const handleFormSubmit = (values: Omit<User, 'id' | 'avatar'> & { id?: string }) => {
+    if (selectedUser) {
+      // Edit
+      setUsers(users.map(u => u.id === selectedUser.id ? { ...u, ...values, avatar: values.name.charAt(0).toUpperCase() } : u));
+    } else {
+      // Create
+      const newUser: User = {
+        ...values,
+        id: `usr_${Date.now()}`,
+        avatar: values.name.charAt(0).toUpperCase(),
+      };
+      setUsers([...users, newUser]);
+    }
+    setIsFormOpen(false);
+    setSelectedUser(null);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -15,11 +69,34 @@ export default function UsersPage() {
           <h1 className="text-2xl font-bold font-headline">User Management</h1>
           <p className="text-muted-foreground">Administer all user accounts.</p>
         </div>
-        <Button>
+        <Button onClick={handleCreate}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add User
         </Button>
       </div>
+
+      <UserForm
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSubmit={handleFormSubmit}
+        defaultValues={selectedUser}
+      />
+
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the user account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <Card>
         <CardContent className="pt-6">
           <Table>
@@ -33,7 +110,7 @@ export default function UsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockUsers.map((user) => (
+              {users.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
@@ -61,9 +138,14 @@ export default function UsersPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Deactivate</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive focus:bg-destructive/20 focus:text-destructive">Delete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEdit(user)}>
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDeleteClick(user.id)} className="text-destructive focus:bg-destructive/20 focus:text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
