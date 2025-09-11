@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface Profile {
   name: string;
@@ -23,11 +24,18 @@ interface Profile {
 }
 
 export function UserNav() {
+  const router = useRouter();
   const [profile] = useLocalStorage<Profile>('userProfile', {
     name: 'Admin',
     email: 'admin@apex.com',
     avatar: 'AD'
   });
+  const [, setAuthToken] = useLocalStorage('authToken', null);
+
+  const handleLogout = () => {
+    setAuthToken(null);
+    router.push('/');
+  };
 
   return (
     <DropdownMenu>
@@ -70,7 +78,7 @@ export function UserNav() {
           </Link>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
           Log out
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
         </DropdownMenuItem>
