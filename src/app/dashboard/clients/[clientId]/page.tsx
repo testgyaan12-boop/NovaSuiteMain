@@ -65,7 +65,7 @@ export default function ClientDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div className="flex items-center space-x-4">
           <Avatar className="h-16 w-16">
             <AvatarFallback className="text-2xl">{client.avatar}</AvatarFallback>
@@ -75,7 +75,7 @@ export default function ClientDetailPage() {
             <p className="text-muted-foreground">{client.email}</p>
           </div>
         </div>
-        <Button variant="outline" onClick={() => router.push('/dashboard/clients')}>
+        <Button variant="outline" onClick={() => router.push('/dashboard/clients')} className="w-full sm:w-auto">
           <ChevronLeft className="mr-2 h-4 w-4" />
           Back to Clients
         </Button>
@@ -110,7 +110,7 @@ export default function ClientDetailPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Role</TableHead>
+                  <TableHead className="hidden sm:table-cell">Role</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -124,11 +124,12 @@ export default function ClientDetailPage() {
                         </Avatar>
                         <div>
                           <div className="font-medium">{user.name}</div>
+                          <div className="text-sm text-muted-foreground sm:hidden">{user.role}</div>
                           <div className="text-sm text-muted-foreground">{user.email}</div>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{user.role}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{user.role}</TableCell>
                     <TableCell>
                        <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}
                            className={user.status === 'Active' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 'bg-gray-600/20 text-gray-400 border-gray-600/20'}>
@@ -152,7 +153,7 @@ export default function ClientDetailPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>User</TableHead>
-                  <TableHead>Subscription</TableHead>
+                  <TableHead className="hidden sm:table-cell">Subscription</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -162,8 +163,9 @@ export default function ClientDetailPage() {
                     <TableCell>
                       <div className="font-medium">{transaction.user.name}</div>
                       <div className="text-sm text-muted-foreground">{transaction.user.email}</div>
+                      <div className="text-sm text-muted-foreground sm:hidden mt-1">{transaction.subscription}</div>
                     </TableCell>
-                    <TableCell>{transaction.subscription}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{transaction.subscription}</TableCell>
                     <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
