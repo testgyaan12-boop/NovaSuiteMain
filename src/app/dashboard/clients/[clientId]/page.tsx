@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { mockClients, mockUsers, mockTransactions, mockSubscriptions } from '@/lib/data';
 import type { Client, User, Transaction, Subscription } from '@/lib/types';
@@ -14,9 +14,10 @@ import { StatsCard } from '@/components/dashboard/stats-card';
 import { DollarSign, Users, Activity, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export default function ClientDetailPage({ params }: { params: { clientId: string } }) {
+export default function ClientDetailPage() {
   const router = useRouter();
-  const clientId = params.clientId;
+  const params = useParams();
+  const clientId = params.clientId as string;
 
   const [clients] = useLocalStorage<Client[]>('clients', mockClients);
   const [users] = useLocalStorage<User[]>('users', mockUsers);
