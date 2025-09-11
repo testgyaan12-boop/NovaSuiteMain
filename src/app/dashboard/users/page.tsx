@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MoreHorizontal, PlusCircle, Trash2, Edit, XCircle } from "lucide-react";
 import { useLocalStorage } from '@/hooks/use-local-storage';
@@ -15,6 +14,7 @@ import { mockUsers, mockClients } from "@/lib/data";
 import type { User, Client } from '@/lib/types';
 import { UserForm } from './user-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Switch } from '@/components/ui/switch';
 
 function UserPageContent() {
   const router = useRouter();
@@ -24,9 +24,12 @@ function UserPageContent() {
   const [users, setUsers] = useLocalStorage<User[]>('users', mockUsers);
   const [clients] = useLocalStorage<Client[]>('clients', mockClients);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [isStatusAlertOpen, setIsStatusAlertOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
+  const [userToUpdate, setUserToUpdate] = useState<User | null>(null);
+
 
   const filteredUsers = useMemo(() => {
     if (!clientId) {
@@ -53,7 +56,7 @@ function UserPageContent() {
 
   const handleDeleteClick = (id: string) => {
     setUserToDelete(id);
-    setIsAlertOpen(true);
+    setIsDeleteAlertOpen(true);
   };
 
   const handleDeleteConfirm = () => {
@@ -61,7 +64,7 @@ function UserPageContent() {
       setUsers(users.filter(u => u.id !== userToDelete));
       setUserToDelete(null);
     }
-    setIsAlertOpen(false);
+    setIsDeleteAlertOpen(false);
   };
 
   const handleFormSubmit = (values: Omit<User, 'id' | 'avatar'> & { id?: string }) => {
@@ -79,6 +82,20 @@ function UserPageContent() {
     }
     setIsFormOpen(false);
     setSelectedUser(null);
+  };
+
+  const handleStatusToggle = (user: User) => {
+    setUserToUpdate(user);
+    setIsStatusAlertOpen(true);
+  };
+
+  const handleStatusChangeConfirm = () => {
+    if (userToUpdate) {
+      const newStatus = userToUpdate.status === 'Active' ? 'Inactive' : 'Active';
+      setUsers(users.map(u => u.id === userToUpdate.id ? { ...u, status: newStatus } : u));
+    }
+    setIsStatusAlertOpen(false);
+    setUserToUpdate(null);
   };
 
   const clearFilter = () => {
@@ -115,7 +132,7 @@ function UserPageContent() {
         clients={clients}
       />
 
-      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+      <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -126,6 +143,22 @@ function UserPageContent() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isStatusAlertOpen} onOpenChange={setIsStatusAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to change the status for {userToUpdate?.name}? 
+              This will change their ability to access the system.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setUserToUpdate(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleStatusChangeConfirm}>Confirm</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -156,10 +189,12 @@ function UserPageContent() {
                   <TableCell className="hidden sm:table-cell">{user.email}</TableCell>
                   <TableCell className="hidden md:table-cell">{user.role}</TableCell>
                   <TableCell>
-                    <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}
-                           className={user.status === 'Active' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 'bg-gray-600/20 text-gray-400 border-gray-600/20'}>
-                      {user.status}
-                    </Badge>
+                    <Switch
+                        id={`status-switch-${user.id}`}
+                        checked={user.status === 'Active'}
+                        onCheckedChange={() => handleStatusToggle(user)}
+                        aria-label="User status"
+                      />
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
