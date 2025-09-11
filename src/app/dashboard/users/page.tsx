@@ -1,26 +1,45 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { MoreHorizontal, PlusCircle, Trash2, Edit } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, XCircle } from "lucide-react";
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { mockUsers } from "@/lib/data";
-import type { User } from '@/lib/types';
+import { mockUsers, mockClients } from "@/lib/data";
+import type { User, Client } from '@/lib/types';
 import { UserForm } from './user-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
-export default function UsersPage() {
+function UserPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const clientId = searchParams.get('clientId');
+  
   const [users, setUsers] = useLocalStorage<User[]>('users', mockUsers);
+  const [clients] = useLocalStorage<Client[]>('clients', mockClients);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
+
+  const filteredUsers = useMemo(() => {
+    if (!clientId) {
+      return users;
+    }
+    return users.filter(user => user.clientId === clientId);
+  }, [users, clientId]);
+
+  const clientName = useMemo(() => {
+    if (!clientId) return null;
+    const client = clients.find(c => c.id === clientId);
+    return client ? client.name : null;
+  }, [clients, clientId]);
 
   const handleEdit = (user: User) => {
     setSelectedUser(user);
@@ -62,12 +81,25 @@ export default function UsersPage() {
     setSelectedUser(null);
   };
 
+  const clearFilter = () => {
+    router.push('/dashboard/users');
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold font-headline">User Management</h1>
-          <p className="text-muted-foreground">Administer all user accounts.</p>
+          {clientName ? (
+            <div className="flex items-center gap-2">
+              <p className="text-muted-foreground">Showing users for: <span className="font-semibold text-foreground">{clientName}</span></p>
+              <Button variant="ghost" size="icon" className="h-5 w-5" onClick={clearFilter}>
+                <XCircle className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">Administer all user accounts.</p>
+          )}
         </div>
         <Button onClick={handleCreate}>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -80,6 +112,7 @@ export default function UsersPage() {
         onClose={() => setIsFormOpen(false)}
         onSubmit={handleFormSubmit}
         defaultValues={selectedUser}
+        clients={clients}
       />
 
       <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
@@ -110,7 +143,7 @@ export default function UsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
@@ -156,5 +189,13 @@ export default function UsersPage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function UsersPage() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <UserPageContent />
+    </React.Suspense>
   )
 }

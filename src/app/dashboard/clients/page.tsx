@@ -64,8 +64,8 @@ export default function ClientsPage() {
     setSelectedClient(null);
   };
   
-  const handleRowClick = () => {
-    router.push('/dashboard/users');
+  const handleRowClick = (clientId: string) => {
+    router.push(`/dashboard/users?clientId=${clientId}`);
   }
 
   return (
@@ -116,7 +116,7 @@ export default function ClientsPage() {
             </TableHeader>
             <TableBody>
               {clients.map((client) => (
-                <TableRow key={client.id} onClick={handleRowClick} className="cursor-pointer">
+                <TableRow key={client.id} onClick={() => handleRowClick(client.id)} className="cursor-pointer">
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">

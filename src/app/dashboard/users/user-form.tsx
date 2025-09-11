@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,13 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import type { User } from '@/lib/types';
+import type { User, Client } from '@/lib/types';
 
 const userSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Invalid email address." }),
   role: z.enum(['Admin', 'Gym Owner', 'Member']),
   status: z.enum(['Active', 'Inactive']),
+  clientId: z.string().optional(),
 });
 
 type UserFormValues = z.infer<typeof userSchema>;
@@ -26,9 +28,10 @@ interface UserFormProps {
   onClose: () => void;
   onSubmit: (values: UserFormValues) => void;
   defaultValues: User | null;
+  clients: Client[];
 }
 
-export function UserForm({ isOpen, onClose, onSubmit, defaultValues }: UserFormProps) {
+export function UserForm({ isOpen, onClose, onSubmit, defaultValues, clients }: UserFormProps) {
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
     defaultValues: {
@@ -36,23 +39,30 @@ export function UserForm({ isOpen, onClose, onSubmit, defaultValues }: UserFormP
       email: '',
       role: 'Member',
       status: 'Active',
+      clientId: '',
     },
   });
 
   useEffect(() => {
     if (defaultValues) {
-      form.reset(defaultValues);
+      form.reset({
+        ...defaultValues,
+        clientId: defaultValues.clientId || '',
+      });
     } else {
       form.reset({
         name: '',
         email: '',
         role: 'Member',
         status: 'Active',
+        clientId: '',
       });
     }
   }, [defaultValues, form, isOpen]);
 
-  const handleFormSubmit = form.handleSubmit(onSubmit);
+  const handleFormSubmit = form.handleSubmit((data) => {
+    onSubmit({ ...data, clientId: data.clientId === 'none' ? undefined : data.clientId });
+  });
   const isEditing = !!defaultValues;
 
   return (
@@ -88,6 +98,29 @@ export function UserForm({ isOpen, onClose, onSubmit, defaultValues }: UserFormP
                   <FormControl>
                     <Input type="email" placeholder="john.doe@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="clientId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Client</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value || ''}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Assign a client (optional)" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">No Client</SelectItem>
+                      {clients.map(client => (
+                        <SelectItem key={client.id} value={client.id}>{client.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

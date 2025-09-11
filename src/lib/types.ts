@@ -5,6 +5,7 @@ export type User = {
   role: 'Admin' | 'Gym Owner' | 'Member';
   avatar: string;
   status: 'Active' | 'Inactive';
+  clientId?: string;
 };
 
 export type Subscription = {
