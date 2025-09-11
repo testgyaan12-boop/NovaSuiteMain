@@ -72,11 +72,19 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         </li>
         <li className="mt-auto">
           <Link
-            href="#"
+            href="/dashboard/settings"
             onClick={handleLinkClick}
-            className="group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 hover:bg-accent hover:text-accent-foreground"
+            className={cn(
+              pathname === '/dashboard/settings'
+                ? 'bg-accent text-accent-foreground'
+                : 'hover:bg-accent hover:text-accent-foreground',
+              'group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6'
+            )}
           >
-            <Settings className="h-6 w-6 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+            <Settings className={cn(
+              pathname === '/dashboard/settings' ? 'text-primary' : 'text-muted-foreground group-hover:text-primary',
+              'h-6 w-6 shrink-0'
+            )} aria-hidden="true" />
             Settings
           </Link>
         </li>
