@@ -26,3 +26,11 @@ export type Transaction = {
   date: string;
   status: 'Paid' | 'Pending' | 'Failed';
 };
+
+export type Client = {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  status: 'Active' | 'Inactive';
+};

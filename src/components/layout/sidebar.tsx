@@ -12,6 +12,7 @@ import {
   BrainCircuit,
   X,
   Settings,
+  Briefcase,
 } from 'lucide-react';
 import { ApexLogo } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,7 @@ const navigation = [
   { name: 'Subscriptions', href: '/dashboard/subscriptions', icon: Ticket },
   { name: 'Transactions', href: '/dashboard/transactions', icon: ArrowLeftRight },
   { name: 'Users', href: '/dashboard/users', icon: Users },
+  { name: 'Clients', href: '/dashboard/clients', icon: Briefcase },
   { name: 'Segmentation', href: '/dashboard/segmentation', icon: BrainCircuit },
 ];
 
@@ -49,7 +51,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                   href={item.href}
                   onClick={handleLinkClick}
                   className={cn(
-                    pathname === item.href
+                    pathname.startsWith(item.href) && item.href !== '/dashboard' || pathname === item.href
                       ? 'bg-accent text-accent-foreground'
                       : 'hover:bg-accent hover:text-accent-foreground',
                     'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
@@ -57,7 +59,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                 >
                   <item.icon
                     className={cn(
-                      pathname === item.href ? 'text-primary' : 'text-muted-foreground group-hover:text-primary',
+                      pathname.startsWith(item.href) && item.href !== '/dashboard' || pathname === item.href ? 'text-primary' : 'text-muted-foreground group-hover:text-primary',
                       'h-6 w-6 shrink-0'
                     )}
                     aria-hidden="true"
