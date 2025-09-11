@@ -1,18 +1,20 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { mockSubscriptions } from "@/lib/data";
-import { MoreHorizontal, PlusCircle, Check, Trash2, Edit } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Check, Trash2, Edit, DollarSign, CheckCircle, XCircle } from "lucide-react";
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Subscription } from '@/lib/types';
 import { SubscriptionForm } from './subscription-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StatsCard } from '@/components/dashboard/stats-card';
 
 export default function SubscriptionsPage() {
   const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('subscriptions', mockSubscriptions);
@@ -20,6 +22,7 @@ export default function SubscriptionsPage() {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<Subscription | null>(null);
   const [planToDelete, setPlanToDelete] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState('all');
 
   const handleEdit = (plan: Subscription) => {
     setSelectedPlan(plan);
@@ -63,10 +66,34 @@ export default function SubscriptionsPage() {
     setIsFormOpen(false);
     setSelectedPlan(null);
   };
+  
+  const filteredSubscriptions = useMemo(() => {
+    if (activeTab === 'active') {
+      return subscriptions.filter(s => s.status === 'Active');
+    }
+    if (activeTab === 'archived') {
+      return subscriptions.filter(s => s.status === 'Archived');
+    }
+    return subscriptions;
+  }, [subscriptions, activeTab]);
+
+  const totalRevenue = useMemo(() => {
+    return subscriptions
+      .filter(s => s.status === 'Active')
+      .reduce((acc, sub) => acc + sub.price, 0);
+  }, [subscriptions]);
+
+  const activeCount = useMemo(() => {
+    return subscriptions.filter(s => s.status === 'Active').length;
+  }, [subscriptions]);
+  
+  const archivedCount = useMemo(() => {
+    return subscriptions.filter(s => s.status === 'Archived').length;
+  }, [subscriptions]);
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-4 justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold font-headline">Subscription Plans</h1>
           <p className="text-muted-foreground">Manage your gym's subscription tiers.</p>
@@ -75,6 +102,24 @@ export default function SubscriptionsPage() {
           <PlusCircle className="mr-2 h-4 w-4" />
           Create Plan
         </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatsCard 
+          title="Total Monthly Revenue" 
+          value={`$${totalRevenue.toFixed(2)}`} 
+          icon={DollarSign}
+        />
+        <StatsCard 
+          title="Active Plans" 
+          value={activeCount.toString()}
+          icon={CheckCircle}
+        />
+        <StatsCard 
+          title="Archived Plans" 
+          value={archivedCount.toString()}
+          icon={XCircle}
+        />
       </div>
 
       <SubscriptionForm
@@ -101,6 +146,13 @@ export default function SubscriptionsPage() {
 
       <Card>
         <CardContent className="pt-6">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-4">
+            <TabsList>
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="active">Active</TabsTrigger>
+              <TabsTrigger value="archived">Archived</TabsTrigger>
+            </TabsList>
+          </Tabs>
           <Table>
             <TableHeader>
               <TableRow>
@@ -112,7 +164,7 @@ export default function SubscriptionsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {subscriptions.map((plan) => (
+              {filteredSubscriptions.map((plan) => (
                 <TableRow key={plan.id}>
                   <TableCell className="font-medium">{plan.name}</TableCell>
                   <TableCell>${plan.price.toFixed(2)}/mo</TableCell>
