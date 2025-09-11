@@ -146,17 +146,12 @@ export default function ClientsPage() {
                     <Badge variant="outline">{clientUserCounts[client.id] || 0}</Badge>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center space-x-2">
-                       <Switch
-                        id={`status-switch-${client.id}`}
-                        checked={client.status === 'Active'}
-                        onCheckedChange={(checked) => handleStatusChange(client, checked)}
-                        aria-label="Client status"
-                      />
-                      <label htmlFor={`status-switch-${client.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                         {client.status}
-                      </label>
-                    </div>
+                    <Switch
+                      id={`status-switch-${client.id}`}
+                      checked={client.status === 'Active'}
+                      onCheckedChange={(checked) => handleStatusChange(client, checked)}
+                      aria-label="Client status"
+                    />
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
