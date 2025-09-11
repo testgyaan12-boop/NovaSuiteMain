@@ -25,10 +25,10 @@ export default function TransactionsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Transaction ID</TableHead>
+                <TableHead className="hidden sm:table-cell">Transaction ID</TableHead>
                 <TableHead>User</TableHead>
-                <TableHead>Subscription</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead className="hidden md:table-cell">Subscription</TableHead>
+                <TableHead className="hidden lg:table-cell">Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
@@ -37,13 +37,13 @@ export default function TransactionsPage() {
             <TableBody>
               {mockTransactions.map((transaction) => (
                 <TableRow key={transaction.id}>
-                  <TableCell className="font-mono text-xs">{transaction.id}</TableCell>
+                  <TableCell className="hidden sm:table-cell font-mono text-xs">{transaction.id}</TableCell>
                   <TableCell>
                     <div className="font-medium">{transaction.user.name}</div>
-                    <div className="text-sm text-muted-foreground">{transaction.user.email}</div>
+                    <div className="text-sm text-muted-foreground hidden md:inline">{transaction.user.email}</div>
                   </TableCell>
-                  <TableCell>{transaction.subscription}</TableCell>
-                  <TableCell>{format(new Date(transaction.date), 'MMM d, yyyy')}</TableCell>
+                  <TableCell className="hidden md:table-cell">{transaction.subscription}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{format(new Date(transaction.date), 'MMM d, yyyy')}</TableCell>
                   <TableCell>
                     <Badge variant={transaction.status === 'Paid' ? 'default' : transaction.status === 'Pending' ? 'secondary' : 'destructive'} 
                            className={transaction.status === 'Paid' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 

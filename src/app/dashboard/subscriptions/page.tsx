@@ -106,7 +106,7 @@ export default function SubscriptionsPage() {
               <TableRow>
                 <TableHead>Plan Name</TableHead>
                 <TableHead>Price</TableHead>
-                <TableHead>Features</TableHead>
+                <TableHead className="hidden md:table-cell">Features</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
@@ -116,7 +116,7 @@ export default function SubscriptionsPage() {
                 <TableRow key={plan.id}>
                   <TableCell className="font-medium">{plan.name}</TableCell>
                   <TableCell>${plan.price.toFixed(2)}/mo</TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     <ul className="space-y-1">
                     {plan.features.map(feature => (
                       <li key={feature} className="flex items-center gap-2 text-sm">

@@ -11,7 +11,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard 
           title="Total Revenue" 
           value="$45,231.89" 
@@ -38,7 +38,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+      <div className="grid gap-4 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
             <CardTitle className="font-headline">Overview</CardTitle>
@@ -59,7 +59,7 @@ export default function DashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer</TableHead>
-                  <TableHead>Subscription</TableHead>
+                  <TableHead className="hidden sm:table-cell">Subscription</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
@@ -69,9 +69,9 @@ export default function DashboardPage() {
                   <TableRow key={transaction.id}>
                     <TableCell>
                       <div className="font-medium">{transaction.user.name}</div>
-                      <div className="text-sm text-muted-foreground">{transaction.user.email}</div>
+                      <div className="text-sm text-muted-foreground hidden md:inline">{transaction.user.email}</div>
                     </TableCell>
-                    <TableCell>{transaction.subscription}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{transaction.subscription}</TableCell>
                     <TableCell>
                       <Badge variant={transaction.status === 'Paid' ? 'default' : transaction.status === 'Pending' ? 'secondary' : 'destructive'} 
                              className={transaction.status === 'Paid' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 
