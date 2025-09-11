@@ -91,7 +91,7 @@ export default function ClientsPage() {
   };
   
   const handleRowClick = (clientId: string) => {
-    router.push(`/dashboard/users?clientId=${clientId}`);
+    router.push(`/dashboard/clients/${clientId}`);
   }
 
   return (

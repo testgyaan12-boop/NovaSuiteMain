@@ -26,12 +26,12 @@ export const mockSubscriptions: Subscription[] = [
 ];
 
 export const mockTransactions: Transaction[] = [
-  { id: 'txn_001', user: { name: 'Charlie Brown', email: 'charlie@example.com' }, subscription: 'Premium', amount: 49.99, date: '2024-07-20', status: 'Paid' },
-  { id: 'txn_002', user: { name: 'Fiona Garcia', email: 'fiona@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-07-19', status: 'Paid' },
-  { id: 'txn_003', user: { name: 'George Rodriguez', email: 'george@example.com' }, subscription: 'VIP', amount: 99.99, date: '2024-07-19', status: 'Pending' },
-  { id: 'txn_004', user: { name: 'Charlie Brown', email: 'charlie@example.com' }, subscription: 'Premium', amount: 49.99, date: '2024-06-20', status: 'Paid' },
-  { id: 'txn_005', user: { name: 'Diana Miller', email: 'diana@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-06-18', status: 'Failed' },
-  { id: 'txn_006', user: { name: 'Fiona Garcia', email: 'fiona@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-06-19', status: 'Paid' },
+  { id: 'txn_001', userId: 'usr_003', user: { name: 'Charlie Brown', email: 'charlie@example.com' }, subscription: 'Premium', amount: 49.99, date: '2024-07-20', status: 'Paid' },
+  { id: 'txn_002', userId: 'usr_006', user: { name: 'Fiona Garcia', email: 'fiona@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-07-19', status: 'Paid' },
+  { id: 'txn_003', userId: 'usr_007', user: { name: 'George Rodriguez', email: 'george@example.com' }, subscription: 'VIP', amount: 99.99, date: '2024-07-19', status: 'Pending' },
+  { id: 'txn_004', userId: 'usr_003', user: { name: 'Charlie Brown', email: 'charlie@example.com' }, subscription: 'Premium', amount: 49.99, date: '2024-06-20', status: 'Paid' },
+  { id: 'txn_005', userId: 'usr_004', user: { name: 'Diana Miller', email: 'diana@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-06-18', status: 'Failed' },
+  { id: 'txn_006', userId: 'usr_006', user: { name: 'Fiona Garcia', email: 'fiona@example.com' }, subscription: 'Basic', amount: 29.99, date: '2024-06-19', status: 'Paid' },
 ];
 
 export const mockLoginHistory: LoginHistory[] = [

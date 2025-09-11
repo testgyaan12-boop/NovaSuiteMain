@@ -19,6 +19,7 @@ export type Subscription = {
 
 export type Transaction = {
   id: string;
+  userId: string;
   user: {
     name: string;
     email: string;
