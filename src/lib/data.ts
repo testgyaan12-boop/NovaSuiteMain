@@ -1,4 +1,4 @@
-import type { User, Subscription, Transaction, Client, LoginHistory } from './types';
+import type { User, Subscription, Transaction, Client, LoginHistory, Advertisement } from './types';
 
 export const mockClients: Client[] = [
   { id: 'cli_001', name: 'Globex Corporation', email: 'contact@globex.com', avatar: 'G', status: 'Active' },
@@ -42,4 +42,10 @@ export const mockLoginHistory: LoginHistory[] = [
   { id: 'log_005', userId: 'usr_004', date: '2024-07-22T12:30:00Z', ipAddress: '198.51.100.23', device: 'Chrome on Android', status: 'Success' },
   { id: 'log_006', userId: 'usr_005', date: '2024-07-22T14:00:00Z', ipAddress: '203.0.113.46', device: 'Safari on macOS', status: 'Success' },
   { id: 'log_007', userId: 'usr_001', date: '2024-07-21T09:00:00Z', ipAddress: '192.168.1.1', device: 'Chrome on macOS', status: 'Success' },
+];
+
+export const mockAdvertisements: Advertisement[] = [
+  { id: 'ad_001', title: 'Summer Fitness Challenge', description: 'Join our 30-day challenge to get in the best shape of your life.', imageUrl: 'https://picsum.photos/seed/1/600/400', status: 'Active' },
+  { id: 'ad_002', title: 'New Yoga Classes', description: 'Mindful movement and meditation classes now available.', imageUrl: 'https://picsum.photos/seed/2/600/400', status: 'Active' },
+  { id: 'ad_003', title: 'Refer a Friend, Get a Month Free', description: 'Bring a friend and you both save!', imageUrl: 'https://picsum.photos/seed/3/600/400', status: 'Inactive' },
 ];

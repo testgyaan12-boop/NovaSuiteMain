@@ -45,3 +45,11 @@ export type LoginHistory = {
   device: string;
   status: 'Success' | 'Failed';
 };
+
+export type Advertisement = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  status: 'Active' | 'Inactive';
+};

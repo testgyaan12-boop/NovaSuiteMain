@@ -14,6 +14,7 @@ import {
   Settings,
   Briefcase,
   History,
+  Megaphone,
 } from 'lucide-react';
 import { ApexLogo } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ const navigation = [
   { name: 'Transactions', href: '/dashboard/transactions', icon: ArrowLeftRight },
   { name: 'Users', href: '/dashboard/users', icon: Users },
   { name: 'Clients', href: '/dashboard/clients', icon: Briefcase },
+  { name: 'Advertisements', href: '/dashboard/advertisements', icon: Megaphone },
   { name: 'Segmentation', href: '/dashboard/segmentation', icon: BrainCircuit },
   { name: 'Login Details', href: '/dashboard/logindetails', icon: History },
 ];
