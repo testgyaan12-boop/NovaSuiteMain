@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { mockClients, mockUsers, mockTransactions, mockSubscriptions } from '@/lib/data';
 import type { Client, User, Transaction, Subscription } from '@/lib/types';
@@ -11,10 +11,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatsCard } from '@/components/dashboard/stats-card';
-import { DollarSign, Users, Activity } from 'lucide-react';
+import { DollarSign, Users, Activity, ChevronLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function ClientDetailPage({ params }: { params: { clientId: string } }) {
-  const { clientId } = params;
+  const router = useRouter();
+  const clientId = params.clientId;
 
   const [clients] = useLocalStorage<Client[]>('clients', mockClients);
   const [users] = useLocalStorage<User[]>('users', mockUsers);
@@ -62,14 +64,20 @@ export default function ClientDetailPage({ params }: { params: { clientId: strin
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center space-x-4">
-        <Avatar className="h-16 w-16">
-          <AvatarFallback className="text-2xl">{client.avatar}</AvatarFallback>
-        </Avatar>
-        <div>
-          <h1 className="text-3xl font-bold font-headline">{client.name}</h1>
-          <p className="text-muted-foreground">{client.email}</p>
+      <div className="flex justify-between items-start">
+        <div className="flex items-center space-x-4">
+          <Avatar className="h-16 w-16">
+            <AvatarFallback className="text-2xl">{client.avatar}</AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-3xl font-bold font-headline">{client.name}</h1>
+            <p className="text-muted-foreground">{client.email}</p>
+          </div>
         </div>
+        <Button variant="outline" onClick={() => router.push('/dashboard/clients')}>
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          Back to Clients
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
