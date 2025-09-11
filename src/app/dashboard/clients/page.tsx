@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,18 +11,28 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MoreHorizontal, PlusCircle, Trash2, Edit } from "lucide-react";
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { mockClients } from "@/lib/data";
-import type { Client } from '@/lib/types';
+import { mockClients, mockUsers } from "@/lib/data";
+import type { Client, User } from '@/lib/types';
 import { ClientForm } from './client-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Switch } from '@/components/ui/switch';
 
 export default function ClientsPage() {
   const router = useRouter();
   const [clients, setClients] = useLocalStorage<Client[]>('clients', mockClients);
+  const [users] = useLocalStorage<User[]>('users', mockUsers);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientToDelete, setClientToDelete] = useState<string | null>(null);
+
+  const clientUserCounts = useMemo(() => {
+    const counts: { [clientId: string]: number } = {};
+    clients.forEach(client => {
+      counts[client.id] = users.filter(user => user.clientId === client.id).length;
+    });
+    return counts;
+  }, [clients, users]);
 
   const handleEdit = (client: Client) => {
     setSelectedClient(client);
@@ -62,6 +72,11 @@ export default function ClientsPage() {
     }
     setIsFormOpen(false);
     setSelectedClient(null);
+  };
+
+  const handleStatusChange = (client: Client, newStatus: boolean) => {
+    const updatedStatus = newStatus ? 'Active' : 'Inactive';
+    setClients(clients.map(c => c.id === client.id ? { ...c, status: updatedStatus } : c));
   };
   
   const handleRowClick = (clientId: string) => {
@@ -110,6 +125,7 @@ export default function ClientsPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden sm:table-cell">Email</TableHead>
+                <TableHead className="hidden md:table-cell">Users</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
@@ -126,11 +142,21 @@ export default function ClientsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{client.email}</TableCell>
-                  <TableCell>
-                    <Badge variant={client.status === 'Active' ? 'default' : 'secondary'}
-                           className={client.status === 'Active' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 'bg-gray-600/20 text-gray-400 border-gray-600/20'}>
-                      {client.status}
-                    </Badge>
+                   <TableCell className="hidden md:table-cell">
+                    <Badge variant="outline">{clientUserCounts[client.id] || 0}</Badge>
+                  </TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center space-x-2">
+                       <Switch
+                        id={`status-switch-${client.id}`}
+                        checked={client.status === 'Active'}
+                        onCheckedChange={(checked) => handleStatusChange(client, checked)}
+                        aria-label="Client status"
+                      />
+                      <label htmlFor={`status-switch-${client.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                         {client.status}
+                      </label>
+                    </div>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
