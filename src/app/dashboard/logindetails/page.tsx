@@ -103,7 +103,7 @@ export default function LoginDetailsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>User</TableHead>
-                <TableHead className="hidden sm:table-cell">Date</TableHead>
+                <TableHead className="hidden sm:table-cell">Date & Time</TableHead>
                 <TableHead className="hidden md:table-cell">IP Address</TableHead>
                 <TableHead className="hidden lg:table-cell">Device</TableHead>
                 <TableHead>Status</TableHead>
@@ -118,7 +118,16 @@ export default function LoginDetailsPage() {
                     <div className="text-sm text-muted-foreground hidden md:inline">{log.user?.email}</div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{format(new Date(log.date), 'PPpp')}</TableCell>
-                  <TableCell className="hidden md:table-cell font-mono text-xs">{log.ipAddress}</TableCell>
+                  <TableCell className="hidden md:table-cell font-mono text-xs">
+                     <a
+                        href={`https://www.google.com/search?q=${log.ipAddress}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-primary"
+                      >
+                        {log.ipAddress}
+                      </a>
+                  </TableCell>
                   <TableCell className="hidden lg:table-cell">{log.device}</TableCell>
                   <TableCell>
                     <Badge variant={log.status === 'Success' ? 'default' : 'destructive'}
