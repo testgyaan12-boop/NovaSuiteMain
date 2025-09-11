@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Smartphone, Monitor, Server } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -99,55 +99,62 @@ export default function LoginDetailsPage() {
                 </Button>
               )}
           </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead className="hidden sm:table-cell">Date & Time</TableHead>
-                <TableHead className="hidden md:table-cell">IP Address</TableHead>
-                <TableHead className="hidden lg:table-cell">Device</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Restrict Access</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredHistory.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell>
-                    <div className="font-medium">{log.user?.name}</div>
-                    <div className="text-sm text-muted-foreground hidden md:inline">{log.user?.email}</div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">{format(new Date(log.date), 'PPpp')}</TableCell>
-                  <TableCell className="hidden md:table-cell font-mono text-xs">
-                     <a
-                        href={`https://www.google.com/search?q=${log.ipAddress}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline hover:text-primary"
-                      >
-                        {log.ipAddress}
-                      </a>
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">{log.device}</TableCell>
-                  <TableCell>
-                    <Badge variant={log.status === 'Success' ? 'default' : 'destructive'}
-                           className={log.status === 'Success' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 'bg-red-600/20 text-red-400 border-red-600/20'}>
-                      {log.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {log.user && (
-                      <Switch
-                        checked={log.user.isRestricted}
-                        onCheckedChange={() => handleRestrictionToggle(log.user!)}
-                        aria-label={`Restrict ${log.user.name}`}
-                      />
-                    )}
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>User</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Restrict Access</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredHistory.map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell>
+                      <div className="font-medium">{log.user?.name}</div>
+                      <div className="text-sm text-muted-foreground">{log.user?.email}</div>
+                       <div className="text-sm text-muted-foreground mt-2">{format(new Date(log.date), 'PPpp')}</div>
+                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                          <Server className="h-3 w-3" />
+                          <a
+                              href={`https://www.google.com/search?q=${log.ipAddress}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:text-primary"
+                            >
+                              {log.ipAddress}
+                            </a>
+                        </div>
+                         <div className="flex items-center gap-1">
+                          {log.device.toLowerCase().includes('ios') || log.device.toLowerCase().includes('android') 
+                            ? <Smartphone className="h-3 w-3" /> 
+                            : <Monitor className="h-3 w-3" />}
+                          <span>{log.device}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={log.status === 'Success' ? 'default' : 'destructive'}
+                             className={log.status === 'Success' ? 'bg-green-600/20 text-green-400 border-green-600/20' : 'bg-red-600/20 text-red-400 border-red-600/20'}>
+                        {log.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {log.user && (
+                        <Switch
+                          checked={log.user.isRestricted}
+                          onCheckedChange={() => handleRestrictionToggle(log.user!)}
+                          aria-label={`Restrict ${log.user.name}`}
+                        />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
