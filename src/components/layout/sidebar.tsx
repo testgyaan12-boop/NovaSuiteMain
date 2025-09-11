@@ -32,6 +32,12 @@ interface SidebarProps {
 export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
 
+  const handleLinkClick = () => {
+    if (sidebarOpen) {
+      setSidebarOpen(false);
+    }
+  };
+
   const renderNav = () => (
     <nav className="flex flex-1 flex-col">
       <ul role="list" className="flex flex-1 flex-col gap-y-7">
@@ -41,6 +47,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
               <li key={item.name}>
                 <Link
                   href={item.href}
+                  onClick={handleLinkClick}
                   className={cn(
                     pathname === item.href
                       ? 'bg-accent text-accent-foreground'
@@ -64,6 +71,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         <li className="mt-auto">
           <Link
             href="#"
+            onClick={handleLinkClick}
             className="group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 hover:bg-accent hover:text-accent-foreground"
           >
             <Settings className="h-6 w-6 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
