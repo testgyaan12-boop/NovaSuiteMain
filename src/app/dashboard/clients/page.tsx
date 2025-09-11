@@ -22,9 +22,11 @@ export default function ClientsPage() {
   const [clients, setClients] = useLocalStorage<Client[]>('clients', mockClients);
   const [users] = useLocalStorage<User[]>('users', mockUsers);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [isStatusAlertOpen, setIsStatusAlertOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientToDelete, setClientToDelete] = useState<string | null>(null);
+  const [clientToUpdate, setClientToUpdate] = useState<Client | null>(null);
 
   const clientUserCounts = useMemo(() => {
     const counts: { [clientId: string]: number } = {};
@@ -46,7 +48,7 @@ export default function ClientsPage() {
 
   const handleDeleteClick = (id: string) => {
     setClientToDelete(id);
-    setIsAlertOpen(true);
+    setIsDeleteAlertOpen(true);
   };
 
   const handleDeleteConfirm = () => {
@@ -54,7 +56,7 @@ export default function ClientsPage() {
       setClients(clients.filter(c => c.id !== clientToDelete));
       setClientToDelete(null);
     }
-    setIsAlertOpen(false);
+    setIsDeleteAlertOpen(false);
   };
 
   const handleFormSubmit = (values: Omit<Client, 'id' | 'avatar'> & { id?: string }) => {
@@ -74,9 +76,18 @@ export default function ClientsPage() {
     setSelectedClient(null);
   };
 
-  const handleStatusChange = (client: Client, newStatus: boolean) => {
-    const updatedStatus = newStatus ? 'Active' : 'Inactive';
-    setClients(clients.map(c => c.id === client.id ? { ...c, status: updatedStatus } : c));
+  const handleStatusToggle = (client: Client) => {
+    setClientToUpdate(client);
+    setIsStatusAlertOpen(true);
+  };
+
+  const handleStatusChangeConfirm = () => {
+    if (clientToUpdate) {
+      const newStatus = clientToUpdate.status === 'Active' ? 'Inactive' : 'Active';
+      setClients(clients.map(c => c.id === clientToUpdate.id ? { ...c, status: newStatus } : c));
+    }
+    setIsStatusAlertOpen(false);
+    setClientToUpdate(null);
   };
   
   const handleRowClick = (clientId: string) => {
@@ -103,7 +114,7 @@ export default function ClientsPage() {
         defaultValues={selectedClient}
       />
 
-      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+      <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -114,6 +125,22 @@ export default function ClientsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isStatusAlertOpen} onOpenChange={setIsStatusAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to change the status for {clientToUpdate?.name}? 
+              This will change their active status.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setClientToUpdate(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleStatusChangeConfirm}>Confirm</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -149,7 +176,7 @@ export default function ClientsPage() {
                     <Switch
                       id={`status-switch-${client.id}`}
                       checked={client.status === 'Active'}
-                      onCheckedChange={(checked) => handleStatusChange(client, checked)}
+                      onCheckedChange={() => handleStatusToggle(client)}
                       aria-label="Client status"
                     />
                   </TableCell>
