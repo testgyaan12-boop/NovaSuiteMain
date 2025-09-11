@@ -1,0 +1,28 @@
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'Admin' | 'Gym Owner' | 'Member';
+  avatar: string;
+  status: 'Active' | 'Inactive';
+};
+
+export type Subscription = {
+  id: string;
+  name: string;
+  price: number;
+  features: string[];
+  status: 'Active' | 'Archived';
+};
+
+export type Transaction = {
+  id: string;
+  user: {
+    name: string;
+    email: string;
+  };
+  subscription: string;
+  amount: number;
+  date: string;
+  status: 'Paid' | 'Pending' | 'Failed';
+};
