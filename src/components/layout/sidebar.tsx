@@ -13,6 +13,7 @@ import {
   X,
   Settings,
   Briefcase,
+  History,
 } from 'lucide-react';
 import { ApexLogo } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ const navigation = [
   { name: 'Users', href: '/dashboard/users', icon: Users },
   { name: 'Clients', href: '/dashboard/clients', icon: Briefcase },
   { name: 'Segmentation', href: '/dashboard/segmentation', icon: BrainCircuit },
+  { name: 'Login Details', href: '/dashboard/logindetails', icon: History },
 ];
 
 interface SidebarProps {

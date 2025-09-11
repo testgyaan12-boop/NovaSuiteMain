@@ -6,6 +6,7 @@ export type User = {
   avatar: string;
   status: 'Active' | 'Inactive';
   clientId?: string;
+  isRestricted?: boolean;
 };
 
 export type Subscription = {
@@ -34,4 +35,13 @@ export type Client = {
   email: string;
   avatar: string;
   status: 'Active' | 'Inactive';
+};
+
+export type LoginHistory = {
+  id: string;
+  userId: string;
+  date: string;
+  ipAddress: string;
+  device: string;
+  status: 'Success' | 'Failed';
 };
